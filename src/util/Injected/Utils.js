@@ -3,48 +3,6 @@
 exports.LoadUtils = () => {
     window.WWebJS = {};
 
-<<<<<<< HEAD
-    window.WWebJS.sendSeen = async (chatId) => {
-        let chat = window.Store.Chat.get(chatId);
-        if (chat !== undefined) {
-            await window.Store.SendSeen.sendSeen(chat, false);
-            return true;
-        }
-        return false;
-
-    };
-
-    window.WWebJS.sendMessage = async (chat, content, options = {}) => {
-        let attOptions = {};
-        if (options.attachment) {
-            attOptions = options.sendMediaAsSticker
-                ? await window.WWebJS.processStickerData(options.attachment)
-                : await window.WWebJS.processMediaData(options.attachment, {
-                    forceVoice: options.sendAudioAsVoice,
-                    forceDocument: options.sendMediaAsDocument,
-                    forceGif: options.sendVideoAsGif
-                });
-            
-            attOptions.caption = options.caption;
-            content = options.sendMediaAsSticker ? undefined : attOptions.preview;
-            attOptions.isViewOnce = options.isViewOnce;
-
-            delete options.attachment;
-            delete options.sendMediaAsSticker;
-        }
-        let quotedMsgOptions = {};
-        if (options.quotedMessageId) {
-            let quotedMessage = window.Store.Msg.get(options.quotedMessageId);
-
-            // TODO remove .canReply() once all clients are updated to >= v2.2241.6
-            const canReply = window.Store.ReplyUtils ? 
-                window.Store.ReplyUtils.canReplyMsg(quotedMessage.unsafe()) : 
-                quotedMessage.canReply();
-
-            if (canReply) {
-                quotedMsgOptions = quotedMessage.msgContextInfo(chat);
-            }
-=======
     window.WWebJS.forwardMessage = async (chatId, msgId) => {
         const msg = window.Store.Msg.get(msgId) || (await window.Store.Msg.getMessagesById([msgId]))?.messages?.[0];
         const chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
@@ -104,23 +62,12 @@ exports.LoadUtils = () => {
             }
             
             delete options.ignoreQuoteErrors;
->>>>>>> upstream/main
+
             delete options.quotedMessageId;
         }
 
         if (options.mentionedJidList) {
-<<<<<<< HEAD
-            options.mentionedJidList = await Promise.all(
-                options.mentionedJidList.map(async (id) => {
-                    const wid = window.Store.WidFactory.createWid(id);
-                    if (await window.Store.QueryExist(wid)) {
-                        return wid;
-                    }
-                })
-            );
-=======
             options.mentionedJidList = options.mentionedJidList.map((id) => window.Store.WidFactory.createWid(id));
->>>>>>> upstream/main
             options.mentionedJidList = options.mentionedJidList.filter(Boolean);
         }
 
@@ -146,21 +93,6 @@ exports.LoadUtils = () => {
             delete options.location;
         }
 
-<<<<<<< HEAD
-        let _pollOptions = {};
-        if (options.poll) {
-            const { pollName, pollOptions } = options.poll;
-            const { allowMultipleAnswers, messageSecret } = options.poll.options;
-            _pollOptions = {
-                type: 'poll_creation',
-                pollName: pollName,
-                pollOptions: pollOptions,
-                pollSelectableOptionsCount: allowMultipleAnswers ? 0 : 1,
-                messageSecret:
-                Array.isArray(messageSecret) && messageSecret.length === 32
-                    ? new Uint8Array(messageSecret)
-                    : window.crypto.getRandomValues(new Uint8Array(32))
-=======
         let pollOptions = {};
         if (options.poll) {
             const { pollName, pollOptions: _pollOptions } = options.poll;
@@ -175,13 +107,10 @@ exports.LoadUtils = () => {
                     Array.isArray(messageSecret) && messageSecret.length === 32
                         ? new Uint8Array(messageSecret)
                         : window.crypto.getRandomValues(new Uint8Array(32))
->>>>>>> upstream/main
             };
             delete options.poll;
         }
 
-<<<<<<< HEAD
-=======
         let eventOptions = {};
         if (options.event) {
             const { name, startTimeTs, eventSendOptions } = options.event;
@@ -210,7 +139,6 @@ exports.LoadUtils = () => {
             delete options.event;
         }
 
->>>>>>> upstream/main
         let vcardOptions = {};
         if (options.contactCard) {
             let contact = window.Store.Contact.get(options.contactCard);
@@ -226,19 +154,12 @@ exports.LoadUtils = () => {
             vcardOptions = {
                 type: 'multi_vcard',
                 vcardList: vcards,
-<<<<<<< HEAD
-                body: undefined
-=======
                 body: null
->>>>>>> upstream/main
             };
             delete options.contactCardList;
         } else if (options.parseVCards && typeof (content) === 'string' && content.startsWith('BEGIN:VCARD')) {
             delete options.parseVCards;
-<<<<<<< HEAD
-=======
             delete options.linkPreview;
->>>>>>> upstream/main
             try {
                 const parsed = window.Store.VCard.parseVcard(content);
                 if (parsed) {
@@ -265,15 +186,10 @@ exports.LoadUtils = () => {
                 }
             }
         }
-<<<<<<< HEAD
-        
-        let buttonOptions = {};
-        if(options.buttons){
-=======
 
         let buttonOptions = {};
         if (options.buttons) {
->>>>>>> upstream/main
+
             let caption;
             if (options.buttons.type === 'chat') {
                 content = options.buttons.body;
@@ -312,16 +228,6 @@ exports.LoadUtils = () => {
             delete listOptions.list.footer;
         }
 
-<<<<<<< HEAD
-        const meUser = window.Store.User.getMaybeMeUser();
-        const newId = await window.Store.MsgKey.newId();
-        
-        const newMsgId = new window.Store.MsgKey({
-            from: meUser,
-            to: chat.id,
-            id: newId,
-            participant: chat.id.isGroup() ? meUser : undefined,
-=======
         const botOptions = {};
         if (options.invokedBotWid) {
             botOptions.messageSecret = window.crypto.getRandomValues(new Uint8Array(32));
@@ -347,7 +253,6 @@ exports.LoadUtils = () => {
             to: chat.id,
             id: newId,
             participant: participant,
->>>>>>> upstream/main
             selfDir: 'out',
         });
 
@@ -358,17 +263,10 @@ exports.LoadUtils = () => {
 
         const message = {
             ...options,
-<<<<<<< HEAD
-            id: newMsgId,
-            ack: 0,
-            body: content,
-            from: meUser,
-=======
             id: newMsgKey,
             ack: 0,
             body: content,
             from: from,
->>>>>>> upstream/main
             to: chat.id,
             local: true,
             self: 'out',
@@ -376,25 +274,6 @@ exports.LoadUtils = () => {
             isNewMsg: true,
             type: 'chat',
             ...ephemeralFields,
-<<<<<<< HEAD
-            ...locationOptions,
-            ..._pollOptions,
-            ...attOptions,
-            ...(attOptions.toJSON ? attOptions.toJSON() : {}),
-            ...quotedMsgOptions,
-            ...vcardOptions,
-            ...buttonOptions,
-            ...listOptions,
-            ...extraOptions
-        };
-
-        await window.Store.SendMessage.addAndSendMsgToChat(chat, message);
-        return window.Store.Msg.get(newMsgId._serialized);
-    };
-	
-    window.WWebJS.editMessage = async (msg, content, options = {}) => {
-
-=======
             ...mediaOptions,
             ...(mediaOptions.toJSON ? mediaOptions.toJSON() : {}),
             ...quotedMsgOptions,
@@ -452,23 +331,12 @@ exports.LoadUtils = () => {
     };
 	
     window.WWebJS.editMessage = async (msg, content, options = {}) => {
->>>>>>> upstream/main
+
         const extraOptions = options.extraOptions || {};
         delete options.extraOptions;
         
         if (options.mentionedJidList) {
-<<<<<<< HEAD
-            options.mentionedJidList = await Promise.all(
-                options.mentionedJidList.map(async (id) => {
-                    const wid = window.Store.WidFactory.createWid(id);
-                    if (await window.Store.QueryExist(wid)) {
-                        return wid;
-                    }
-                })
-            );
-=======
             options.mentionedJidList = options.mentionedJidList.map((id) => window.Store.WidFactory.createWid(id));
->>>>>>> upstream/main
             options.mentionedJidList = options.mentionedJidList.filter(Boolean);
         }
 
@@ -542,37 +410,6 @@ exports.LoadUtils = () => {
         return stickerInfo;
     };
 
-<<<<<<< HEAD
-    window.WWebJS.processMediaData = async (mediaInfo, { forceVoice, forceDocument, forceGif }) => {
-        const file = window.WWebJS.mediaInfoToFile(mediaInfo);
-        const mData = await window.Store.OpaqueData.createFromData(file, file.type);
-        const mediaPrep = window.Store.MediaPrep.prepRawMedia(mData, { asDocument: forceDocument });
-        const mediaData = await mediaPrep.waitForPrep();
-        const mediaObject = window.Store.MediaObject.getOrCreateMediaObject(mediaData.filehash);
-
-        const mediaType = window.Store.MediaTypes.msgToMediaType({
-            type: mediaData.type,
-            isGif: mediaData.isGif
-        });
-
-        if (forceVoice && mediaData.type === 'audio') {
-            mediaData.type = 'ptt';
-            const waveform = mediaObject.contentInfo.waveform;
-            mediaData.waveform =
-                waveform ?? await window.WWebJS.generateWaveform(file);
-        }
-
-        if (forceGif && mediaData.type === 'video') {
-            mediaData.isGif = true;
-        }
-
-        if (forceDocument) {
-            mediaData.type = 'document';
-        }
-
-        if (!(mediaData.mediaBlob instanceof window.Store.OpaqueData)) {
-            mediaData.mediaBlob = await window.Store.OpaqueData.createFromData(mediaData.mediaBlob, mediaData.mediaBlob.type);
-=======
     window.WWebJS.processMediaData = async (mediaInfo, { forceSticker, forceGif, forceVoice, forceDocument, forceMediaHd, sendToChannel }) => {
         const file = window.WWebJS.mediaInfoToFile(mediaInfo);
         const opaqueData = await window.Store.OpaqueData.createFromData(file, file.type);
@@ -611,20 +448,11 @@ exports.LoadUtils = () => {
                 mediaData.mediaBlob,
                 mediaData.mediaBlob.type
             );
->>>>>>> upstream/main
+
         }
 
         mediaData.renderableUrl = mediaData.mediaBlob.url();
         mediaObject.consolidate(mediaData.toJSON());
-<<<<<<< HEAD
-        mediaData.mediaBlob.autorelease();
-
-        const uploadedMedia = await window.Store.MediaUpload.uploadMedia({
-            mimetype: mediaData.mimetype,
-            mediaObject,
-            mediaType
-        });
-=======
         
         mediaData.mediaBlob.autorelease();
         const shouldUseMediaCache = window.Store.MediaDataUtils.shouldUseMediaCache(
@@ -645,7 +473,7 @@ exports.LoadUtils = () => {
         const uploadedMedia = !sendToChannel
             ? await window.Store.MediaUpload.uploadMedia(dataToUpload)
             : await window.Store.MediaUpload.uploadUnencryptedMedia(dataToUpload);
->>>>>>> upstream/main
+
 
         const mediaEntry = uploadedMedia.mediaEntry;
         if (!mediaEntry) {
@@ -663,22 +491,14 @@ exports.LoadUtils = () => {
             uploadhash: mediaEntry.uploadHash,
             size: mediaObject.size,
             streamingSidecar: mediaEntry.sidecar,
-<<<<<<< HEAD
-            firstFrameSidecar: mediaEntry.firstFrameSidecar
-=======
             firstFrameSidecar: mediaEntry.firstFrameSidecar,
             mediaHandle: sendToChannel ? mediaEntry.handle : null,
->>>>>>> upstream/main
         });
 
         return mediaData;
     };
 
-<<<<<<< HEAD
-    window.WWebJS.getMessageModel = message => {
-=======
     window.WWebJS.getMessageModel = (message) => {
->>>>>>> upstream/main
         const msg = message.serialize();
 
         msg.isEphemeral = message.isEphemeral;
@@ -707,41 +527,6 @@ exports.LoadUtils = () => {
         return msg;
     };
 
-<<<<<<< HEAD
-
-    window.WWebJS.getChatModel = async chat => {
-
-        let res = chat.serialize();
-        res.isGroup = chat.isGroup;
-        res.formattedTitle = chat.formattedTitle;
-        res.isMuted = chat.mute && chat.mute.isMuted;
-
-        if (chat.groupMetadata) {
-            const chatWid = window.Store.WidFactory.createWid((chat.id._serialized));
-            await window.Store.GroupMetadata.update(chatWid);
-            res.groupMetadata = chat.groupMetadata.serialize();
-        }
-        
-        res.lastMessage = null;
-        if (res.msgs && res.msgs.length) {
-            const lastMessage = chat.lastReceivedKey ? window.Store.Msg.get(chat.lastReceivedKey._serialized) : null;
-            if (lastMessage) {
-                res.lastMessage = window.WWebJS.getMessageModel(lastMessage);
-            }
-        }
-        
-        delete res.msgs;
-        delete res.msgUnsyncedButtonReplyMsgs;
-        delete res.unsyncedButtonReplies;
-
-        return res;
-    };
-
-    window.WWebJS.getChat = async chatId => {
-        const chatWid = window.Store.WidFactory.createWid(chatId);
-        const chat = await window.Store.Chat.find(chatWid);
-        return await window.WWebJS.getChatModel(chat);
-=======
     window.WWebJS.getChat = async (chatId, { getAsModel = true } = {}) => {
         const isChannel = /@\w*newsletter\b/.test(chatId);
         const chatWid = window.Store.WidFactory.createWid(chatId);
@@ -793,21 +578,14 @@ exports.LoadUtils = () => {
             subscribersCount: response.newsletterSubscribersMetadataMixin.subscribersCount,
             isVerified: response.newsletterVerificationMetadataMixin.verificationState === 'verified'
         };
->>>>>>> upstream/main
     };
 
     window.WWebJS.getChats = async () => {
         const chats = window.Store.Chat.getModelsArray();
-<<<<<<< HEAD
-
-=======
->>>>>>> upstream/main
         const chatPromises = chats.map(chat => window.WWebJS.getChatModel(chat));
         return await Promise.all(chatPromises);
     };
 
-<<<<<<< HEAD
-=======
     window.WWebJS.getChannels = async () => {
         const channels = window.Store.NewsletterCollection.getModelsArray();
         const channelPromises = channels?.map((channel) => window.WWebJS.getChatModel(channel, { isChannel: true }));
@@ -858,7 +636,6 @@ exports.LoadUtils = () => {
         return model;
     };
 
->>>>>>> upstream/main
     window.WWebJS.getContactModel = contact => {
         let res = contact.serialize();
         res.isBusiness = contact.isBusiness === undefined ? false : contact.isBusiness;
@@ -867,52 +644,6 @@ exports.LoadUtils = () => {
             res.businessProfile = contact.businessProfile.serialize();
         }
 
-<<<<<<< HEAD
-        // TODO: remove useOldImplementation and its checks once all clients are updated to >= v2.2327.4
-        const useOldImplementation
-            = window.WWebJS.compareWwebVersions(window.Debug.VERSION, '<', '2.2327.4');
-
-        res.isMe = useOldImplementation
-            ? contact.isMe
-            : window.Store.ContactMethods.getIsMe(contact);
-        res.isUser = useOldImplementation
-            ? contact.isUser
-            : window.Store.ContactMethods.getIsUser(contact);
-        res.isGroup = useOldImplementation
-            ? contact.isGroup
-            : window.Store.ContactMethods.getIsGroup(contact);
-        res.isWAContact = useOldImplementation
-            ? contact.isWAContact
-            : window.Store.ContactMethods.getIsWAContact(contact);
-        res.isMyContact = useOldImplementation
-            ? contact.isMyContact
-            : window.Store.ContactMethods.getIsMyContact(contact);
-        res.isBlocked = contact.isContactBlocked;
-        res.userid = useOldImplementation
-            ? contact.userid
-            : window.Store.ContactMethods.getUserid(contact);
-        res.isEnterprise = useOldImplementation
-            ? contact.isEnterprise
-            : window.Store.ContactMethods.getIsEnterprise(contact);
-        res.verifiedName = useOldImplementation
-            ? contact.verifiedName
-            : window.Store.ContactMethods.getVerifiedName(contact);
-        res.verifiedLevel = useOldImplementation
-            ? contact.verifiedLevel
-            : window.Store.ContactMethods.getVerifiedLevel(contact);
-        res.statusMute = useOldImplementation
-            ? contact.statusMute
-            : window.Store.ContactMethods.getStatusMute(contact);
-        res.name = useOldImplementation
-            ? contact.name
-            : window.Store.ContactMethods.getName(contact);
-        res.shortName = useOldImplementation
-            ? contact.shortName
-            : window.Store.ContactMethods.getShortName(contact);
-        res.pushname = useOldImplementation
-            ? contact.pushname
-            : window.Store.ContactMethods.getPushname(contact);
-=======
         res.isMe = window.Store.ContactMethods.getIsMe(contact);
         res.isUser = window.Store.ContactMethods.getIsUser(contact);
         res.isGroup = window.Store.ContactMethods.getIsGroup(contact);
@@ -927,21 +658,16 @@ exports.LoadUtils = () => {
         res.name = window.Store.ContactMethods.getName(contact);
         res.shortName = window.Store.ContactMethods.getShortName(contact);
         res.pushname = window.Store.ContactMethods.getPushname(contact);
->>>>>>> upstream/main
 
         return res;
     };
 
     window.WWebJS.getContact = async contactId => {
         const wid = window.Store.WidFactory.createWid(contactId);
-<<<<<<< HEAD
-        const contact = await window.Store.Contact.find(wid);
-=======
         let contact = await window.Store.Contact.find(wid);
         if (contact.id._serialized.endsWith('@lid')) {
             contact.id = contact.phoneNumber;
         }
->>>>>>> upstream/main
         const bizProfile = await window.Store.BusinessProfile.fetchBizProfile(wid);
         bizProfile.profileOptions && (contact.businessProfile = bizProfile);
         return window.WWebJS.getContactModel(contact);
@@ -1008,13 +734,6 @@ exports.LoadUtils = () => {
         return result;
     };
 
-<<<<<<< HEAD
-    /**
-     * Referenced from and modified:
-     * @see https://github.com/wppconnect-team/wa-js/commit/290ebfefe6021b3d17f7fdfdda5545bb0473b26f
-     */
-=======
->>>>>>> upstream/main
     window.WWebJS.generateWaveform = async (audioFile) => {
         try {
             const audioData = await audioFile.arrayBuffer();
@@ -1048,11 +767,7 @@ exports.LoadUtils = () => {
     };
 
     window.WWebJS.sendClearChat = async (chatId) => {
-<<<<<<< HEAD
-        let chat = window.Store.Chat.get(chatId);
-=======
         let chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
->>>>>>> upstream/main
         if (chat !== undefined) {
             await window.Store.SendClear.sendClear(chat, false);
             return true;
@@ -1061,11 +776,7 @@ exports.LoadUtils = () => {
     };
 
     window.WWebJS.sendDeleteChat = async (chatId) => {
-<<<<<<< HEAD
-        let chat = window.Store.Chat.get(chatId);
-=======
         let chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
->>>>>>> upstream/main
         if (chat !== undefined) {
             await window.Store.SendDelete.sendDelete(chat);
             return true;
@@ -1131,18 +842,6 @@ exports.LoadUtils = () => {
     };
 
     window.WWebJS.rejectCall = async (peerJid, id) => {
-<<<<<<< HEAD
-        peerJid = peerJid.split('@')[0] + '@s.whatsapp.net';
-        let userId = window.Store.User.getMaybeMeUser().user + '@s.whatsapp.net';
-        const stanza = window.Store.SocketWap.wap('call', {
-            id: window.Store.SocketWap.generateId(),
-            from: window.Store.SocketWap.USER_JID(userId),
-            to: window.Store.SocketWap.USER_JID(peerJid),
-        }, [
-            window.Store.SocketWap.wap('reject', {
-                'call-id': id,
-                'call-creator': window.Store.SocketWap.USER_JID(peerJid),
-=======
         let userId = window.Store.User.getMaybeMePnUser()._serialized;
 
         const stanza = window.Store.SocketWap.wap('call', {
@@ -1153,17 +852,12 @@ exports.LoadUtils = () => {
             window.Store.SocketWap.wap('reject', {
                 'call-id': id,
                 'call-creator': peerJid,
->>>>>>> upstream/main
                 count: '0',
             })
         ]);
         await window.Store.Socket.deprecatedCastStanza(stanza);
     };
-<<<<<<< HEAD
-
-=======
     
->>>>>>> upstream/main
     window.WWebJS.cropAndResizeImage = async (media, options = {}) => {
         if (!media.mimetype.includes('image'))
             throw new Error('Media is not an image');
@@ -1197,21 +891,6 @@ exports.LoadUtils = () => {
             return dataUrl;
 
         return Object.assign(media, {
-<<<<<<< HEAD
-            mimetype: options.mimeType,
-            data: dataUrl.replace(`data:${options.mimeType};base64,`, '')
-        });
-    };
-
-    window.WWebJS.setPicture = async (chatid, media) => {
-        const thumbnail = await window.WWebJS.cropAndResizeImage(media, { asDataUrl: true, mimetype: 'image/jpeg', size: 96 });
-        const profilePic = await window.WWebJS.cropAndResizeImage(media, { asDataUrl: true, mimetype: 'image/jpeg', size: 640 });
-
-        const chatWid = window.Store.WidFactory.createWid(chatid);
-        try {
-            const collection = window.Store.ProfilePicThumb.get(chatid);
-            if (!collection.canSet()) return;
-=======
             mimetype: options.mimetype,
             data: dataUrl.replace(`data:${options.mimetype};base64,`, '')
         });
@@ -1225,16 +904,12 @@ exports.LoadUtils = () => {
         try {
             const collection = window.Store.ProfilePicThumb.get(chatId) || await window.Store.ProfilePicThumb.find(chatId);
             if (!collection?.canSet()) return false;
->>>>>>> upstream/main
+
 
             const res = await window.Store.GroupUtils.sendSetPicture(chatWid, thumbnail, profilePic);
             return res ? res.status === 200 : false;
         } catch (err) {
-<<<<<<< HEAD
-            if(err.name === 'ServerStatusCodeError') return false;
-=======
             if (err.name === 'ServerStatusCodeError') return false;
->>>>>>> upstream/main
             throw err;
         }
     };
@@ -1287,32 +962,6 @@ exports.LoadUtils = () => {
         return undefined;
     };
 
-<<<<<<< HEAD
-    window.WWebJS.getAddParticipantsRpcResult = async (groupMetadata, groupWid, participantWid) => {
-        const participantLidArgs = groupMetadata?.isLidAddressingMode
-            ? {
-                phoneNumber: participantWid,
-                lid: window.Store.LidUtils.getCurrentLid(participantWid)
-            }
-            : { phoneNumber: participantWid };
-
-        const iqTo = window.Store.WidToJid.widToGroupJid(groupWid);
-
-        const participantArgs =
-            participantLidArgs.lid
-                ? [{
-                    participantJid: window.Store.WidToJid.widToUserJid(participantLidArgs.lid),
-                    phoneNumberMixinArgs: {
-                        anyPhoneNumber: window.Store.WidToJid.widToUserJid(participantLidArgs.phoneNumber)
-                    }
-                }]
-                : [{
-                    participantJid: window.Store.WidToJid.widToUserJid(participantLidArgs.phoneNumber)
-                }];
-
-        let rpcResult, resultArgs;
-        const isOldImpl = window.WWebJS.compareWwebVersions(window.Debug.VERSION, '<=', '2.2335.9');
-=======
     window.WWebJS.getAddParticipantsRpcResult = async (groupWid, participantWid) => {
         const iqTo = window.Store.WidToJid.widToGroupJid(groupWid);
 
@@ -1321,7 +970,7 @@ exports.LoadUtils = () => {
         }];
 
         let rpcResult, resultArgs;
->>>>>>> upstream/main
+
         const data = {
             name: undefined,
             code: undefined,
@@ -1331,30 +980,17 @@ exports.LoadUtils = () => {
 
         try {
             rpcResult = await window.Store.GroupParticipants.sendAddParticipantsRPC({ participantArgs, iqTo });
-<<<<<<< HEAD
-            resultArgs = isOldImpl
-                ? rpcResult.value.addParticipant[0].addParticipantsParticipantMixins
-                : rpcResult.value.addParticipant[0]
-                    .addParticipantsParticipantAddedOrNonRegisteredWaUserParticipantErrorLidResponseMixinGroup
-                    .value
-                    .addParticipantsParticipantMixins;
-=======
             resultArgs = rpcResult.value.addParticipant[0]
                 .addParticipantsParticipantAddedOrNonRegisteredWaUserParticipantErrorLidResponseMixinGroup
                 .value
                 .addParticipantsParticipantMixins;
->>>>>>> upstream/main
         } catch (err) {
             data.code = 400;
             return data;
         }
 
         if (rpcResult.name === 'AddParticipantsResponseSuccess') {
-<<<<<<< HEAD
-            const code = resultArgs?.value.error ?? '200';
-=======
             const code = resultArgs?.value.error || '200';
->>>>>>> upstream/main
             data.name = resultArgs?.name;
             data.code = +code;
             data.inviteV4Code = resultArgs?.value.addRequestCode;
@@ -1382,11 +1018,7 @@ exports.LoadUtils = () => {
         let response;
         let result = [];
 
-<<<<<<< HEAD
-        await window.Store.GroupQueryAndUpdate(groupWid);
-=======
         await window.Store.GroupQueryAndUpdate({ id: groupId });
->>>>>>> upstream/main
 
         if (!requesterIds?.length) {
             membershipRequests = group.groupMetadata.membershipApprovalRequests._models.map(({ id }) => id);
@@ -1473,56 +1105,6 @@ exports.LoadUtils = () => {
         }
     };
 
-<<<<<<< HEAD
-    window.WWebJS.pinUnpinMsgAction = async (msgId, action, duration) => {
-        const message = window.Store.Msg.get(msgId);
-        if (!message) return false;
-        const response = await window.Store.pinUnpinMsg(message, action, duration);
-        if (response.messageSendResult === 'OK') return true;
-        return false;
-    };
-
-    /**
-     * Helper function that compares between two WWeb versions. Its purpose is to help the developer to choose the correct code implementation depending on the comparison value and the WWeb version.
-     * @param {string} lOperand The left operand for the WWeb version string to compare with
-     * @param {string} operator The comparison operator
-     * @param {string} rOperand The right operand for the WWeb version string to compare with
-     * @returns {boolean} Boolean value that indicates the result of the comparison
-     */
-    window.WWebJS.compareWwebVersions = (lOperand, operator, rOperand) => {
-        if (!['>', '>=', '<', '<=', '='].includes(operator)) {
-            throw new class _ extends Error {
-                constructor(m) { super(m); this.name = 'CompareWwebVersionsError'; }
-            }('Invalid comparison operator is provided');
-
-        }
-        if (typeof lOperand !== 'string' || typeof rOperand !== 'string') {
-            throw new class _ extends Error {
-                constructor(m) { super(m); this.name = 'CompareWwebVersionsError'; }
-            }('A non-string WWeb version type is provided');
-        }
-
-        lOperand = lOperand.replace(/-beta$/, '');
-        rOperand = rOperand.replace(/-beta$/, '');
-
-        while (lOperand.length !== rOperand.length) {
-            lOperand.length > rOperand.length
-                ? rOperand = rOperand.concat('0')
-                : lOperand = lOperand.concat('0');
-        }
-
-        lOperand = Number(lOperand.replace(/\./g, ''));
-        rOperand = Number(rOperand.replace(/\./g, ''));
-
-        return (
-            operator === '>' ? lOperand > rOperand :
-                operator === '>=' ? lOperand >= rOperand :
-                    operator === '<' ? lOperand < rOperand :
-                        operator === '<=' ? lOperand <= rOperand :
-                            operator === '=' ? lOperand === rOperand :
-                                false
-        );
-=======
     window.WWebJS.subscribeToUnsubscribeFromChannel = async (channelId, action, options = {}) => {
         const channel = await window.WWebJS.getChat(channelId, { getAsModel: false });
 
@@ -1589,6 +1171,5 @@ exports.LoadUtils = () => {
         }
 
         return { lid, phone };
->>>>>>> upstream/main
     };
 };

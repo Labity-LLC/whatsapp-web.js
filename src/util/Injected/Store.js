@@ -1,8 +1,6 @@
 'use strict';
 
 exports.ExposeStore = () => {
-<<<<<<< HEAD
-=======
     /**
      * Helper function that compares between two WWeb versions. Its purpose is to help the developer to choose the correct code implementation depending on the comparison value and the WWeb version.
      * @param {string} lOperand The left operand for the WWeb version string to compare with
@@ -45,7 +43,7 @@ exports.ExposeStore = () => {
         );
     };
 
->>>>>>> upstream/main
+
     window.Store = Object.assign({}, window.require('WAWebCollections'));
     window.Store.AppState = window.require('WAWebSocketModel').Socket;
     window.Store.BlockContact = window.require('WAWebBlockContactAction');
@@ -66,15 +64,6 @@ exports.ExposeStore = () => {
     window.Store.SendDelete = window.require('WAWebDeleteChatAction');
     window.Store.SendMessage = window.require('WAWebSendMsgChatAction');
     window.Store.EditMessage = window.require('WAWebSendMessageEditAction');
-<<<<<<< HEAD
-    window.Store.SendSeen = window.require('WAWebUpdateUnreadChatAction');
-    window.Store.User = window.require('WAWebUserPrefsMeUser');
-    window.Store.ContactMethods = window.require('WAWebContactGetters');
-    window.Store.UploadUtils = window.require('WAWebUploadManager');
-    window.Store.UserConstructor = window.require('WAWebWid');
-    window.Store.Validators = window.require('WALinkify');
-    window.Store.VCard = window.require('WAWebFrontendVcardUtils');
-=======
     window.Store.MediaDataUtils = window.require('WAWebMediaDataUtils');
     window.Store.BlobCache = window.require('WAWebMediaInMemoryBlobCache');
     window.Store.SendSeen = window.require('WAWebUpdateUnreadChatAction');
@@ -82,7 +71,7 @@ exports.ExposeStore = () => {
     window.Store.ContactMethods = window.require('WAWebContactGetters');
     window.Store.UserConstructor = window.require('WAWebWid');
     window.Store.Validators = window.require('WALinkify');
->>>>>>> upstream/main
+
     window.Store.WidFactory = window.require('WAWebWidFactory');
     window.Store.ProfilePic = window.require('WAWebContactProfilePicThumbBridge');
     window.Store.PresenceUtils = window.require('WAWebPresenceChatAction');
@@ -98,23 +87,12 @@ exports.ExposeStore = () => {
     window.Store.LinkPreview = window.require('WAWebLinkPreviewChatAction');
     window.Store.Socket = window.require('WADeprecatedSendIq');
     window.Store.SocketWap = window.require('WAWap');
-<<<<<<< HEAD
-    window.Store.SearchContext = window.require('WAWebChatMessageSearch').getSearchContext;
-=======
     window.Store.SearchContext = window.require('WAWebChatMessageSearch');
->>>>>>> upstream/main
     window.Store.DrawerManager = window.require('WAWebDrawerManager').DrawerManager;
     window.Store.LidUtils = window.require('WAWebApiContact');
     window.Store.WidToJid = window.require('WAWebWidToJid');
     window.Store.JidToWid = window.require('WAWebJidToWid');
     window.Store.getMsgInfo = window.require('WAWebApiMessageInfoStore').queryMsgInfo;
-<<<<<<< HEAD
-    window.Store.pinUnpinMsg = window.require('WAWebSendPinMessageAction').sendPinInChatMsg;
-    window.Store.QueryExist = window.require('WAWebQueryExistsJob').queryWidExists;
-    window.Store.ReplyUtils = window.require('WAWebMsgReply');
-    window.Store.Settings = window.require('WAWebUserPrefsGeneral');
-
-=======
     window.Store.QueryExist = window.require('WAWebQueryExistsJob').queryWidExists;
     window.Store.ReplyUtils = window.require('WAWebMsgReply');
     window.Store.BotSecret = window.require('WAWebBotMessageSecret');
@@ -159,7 +137,7 @@ exports.ExposeStore = () => {
         ...window.require('WAWebVcardParsingUtils'),
         ...window.require('WAWebVcardGetNameFromParsed')
     };
->>>>>>> upstream/main
+
     window.Store.StickerTools = {
         ...window.require('WAWebImageUtils'),
         ...window.require('WAWebAddWebpMetadata')
@@ -168,12 +146,8 @@ exports.ExposeStore = () => {
         ...window.require('WAWebGroupCreateJob'),
         ...window.require('WAWebGroupModifyInfoJob'),
         ...window.require('WAWebExitGroupAction'),
-<<<<<<< HEAD
-        ...window.require('WAWebContactProfilePicThumbBridge')
-=======
         ...window.require('WAWebContactProfilePicThumbBridge'),
         ...window.require('WAWebSetPropertyGroupAction')
->>>>>>> upstream/main
     };
     window.Store.GroupParticipants = {
         ...window.require('WAWebModifyParticipantsGroupAction'),
@@ -181,12 +155,8 @@ exports.ExposeStore = () => {
     };
     window.Store.GroupInvite = {
         ...window.require('WAWebGroupInviteJob'),
-<<<<<<< HEAD
-        ...window.require('WAWebGroupQueryJob')
-=======
         ...window.require('WAWebGroupQueryJob'),
         ...window.require('WAWebMexFetchGroupInviteCodeJob')
->>>>>>> upstream/main
     };
     window.Store.GroupInviteV4 = {
         ...window.require('WAWebGroupInviteV4Job'),
@@ -196,8 +166,6 @@ exports.ExposeStore = () => {
         ...window.require('WAWebApiMembershipApprovalRequestStore'),
         ...window.require('WASmaxGroupsMembershipRequestsActionRPC')
     };
-<<<<<<< HEAD
-=======
     window.Store.ChannelUtils = {
         ...window.require('WAWebLoadNewsletterPreviewChatAction'),
         ...window.require('WAWebNewsletterMetadataQueryJob'),
@@ -233,7 +201,7 @@ exports.ExposeStore = () => {
         ...window.require('WAWebSaveContactAction'),
         ...window.require('WAWebDeleteContactAction')
     };
->>>>>>> upstream/main
+
 
     if (!window.Store.Chat._find || !window.Store.Chat.findImpl) {
         window.Store.Chat._find = e => {
@@ -257,12 +225,6 @@ exports.ExposeStore = () => {
      * @param {Function} callback Modified function
      */
     window.injectToFunction = (target, callback) => {
-<<<<<<< HEAD
-        const module = window.require(target.module);
-        const originalFunction = module[target.function];
-        const modifiedFunction = (...args) => callback(originalFunction, ...args);
-        module[target.function] = modifiedFunction;
-=======
         try {
             let module = window.require(target.module);
             if (!module) return; 
@@ -289,14 +251,10 @@ exports.ExposeStore = () => {
         } catch {
             return;
         }
->>>>>>> upstream/main
     };
 
     window.injectToFunction({ module: 'WAWebBackendJobsCommon', function: 'mediaTypeFromProtobuf' }, (func, ...args) => { const [proto] = args; return proto.locationMessage ? null : func(...args); });
 
     window.injectToFunction({ module: 'WAWebE2EProtoUtils', function: 'typeAttributeFromProtobuf' }, (func, ...args) => { const [proto] = args; return proto.locationMessage || proto.groupInviteMessage ? 'text' : func(...args); });
-<<<<<<< HEAD
 };
-=======
-};
->>>>>>> upstream/main
+
