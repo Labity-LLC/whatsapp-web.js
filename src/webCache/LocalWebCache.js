@@ -30,6 +30,10 @@ class LocalWebCache extends WebCache {
     }
 
     async persist(indexHtml, version) {
+<<<<<<< HEAD
+=======
+        // version = (version+'').replace(/[^0-9.]/g,'');
+>>>>>>> upstream/main
         const filePath = path.join(this.path, `${version}.html`);
         fs.mkdirSync(this.path, { recursive: true });
         fs.writeFileSync(filePath, indexHtml);

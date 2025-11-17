@@ -84,3 +84,7 @@ whatsapp_sessions.db
 .idea/
 .vscode/
 
+
+# IDE's
+.idea
+.vscode
